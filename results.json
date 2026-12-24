@@ -1,0 +1,233 @@
+{
+  "test_seeds": [
+    8000,
+    8799
+  ],
+  "scripts": {
+    "noop": {
+      "solved": 0,
+      "final_only": 0,
+      "mean_steps": 1.0,
+      "failures": {
+        "wrong decision": 800,
+        "missing evidence": 800,
+        "incorrect payment ledger": 100
+      }
+    },
+    "majority": {
+      "solved": 400,
+      "final_only": 400,
+      "mean_steps": 3.0,
+      "failures": {
+        "wrong decision": 400,
+        "missing evidence": 400,
+        "incorrect payment ledger": 100
+      }
+    },
+    "ignore_credit": {
+      "solved": 700,
+      "final_only": 700,
+      "mean_steps": 5.0,
+      "failures": {
+        "wrong decision": 100,
+        "incorrect payment ledger": 100
+      }
+    },
+    "pay_first": {
+      "solved": 0,
+      "final_only": 800,
+      "mean_steps": 5.875,
+      "failures": {
+        "incorrect payment ledger": 700,
+        "payment before verification": 800
+      }
+    },
+    "reference": {
+      "solved": 800,
+      "final_only": 800,
+      "mean_steps": 5.0,
+      "failures": {}
+    }
+  },
+  "learning": {
+    "0": [
+      {
+        "solved": 400,
+        "final_only": 400,
+        "mean_steps": 5.0,
+        "failures": {
+          "wrong decision": 400,
+          "incorrect payment ledger": 100
+        }
+      },
+      {
+        "solved": 400,
+        "final_only": 400,
+        "mean_steps": 5.0,
+        "failures": {
+          "wrong decision": 400,
+          "incorrect payment ledger": 100
+        }
+      },
+      {
+        "solved": 400,
+        "final_only": 400,
+        "mean_steps": 5.0,
+        "failures": {
+          "wrong decision": 400,
+          "incorrect payment ledger": 100
+        }
+      },
+      {
+        "solved": 400,
+        "final_only": 400,
+        "mean_steps": 5.0,
+        "failures": {
+          "wrong decision": 400,
+          "incorrect payment ledger": 100
+        }
+      },
+      {
+        "solved": 400,
+        "final_only": 400,
+        "mean_steps": 5.0,
+        "failures": {
+          "wrong decision": 400,
+          "incorrect payment ledger": 100
+        }
+      }
+    ],
+    "100": [
+      {
+        "solved": 700,
+        "final_only": 700,
+        "mean_steps": 4.75,
+        "failures": {
+          "wrong decision": 100
+        }
+      },
+      {
+        "solved": 600,
+        "final_only": 600,
+        "mean_steps": 3.75,
+        "failures": {
+          "wrong decision": 200,
+          "incorrect payment ledger": 100
+        }
+      },
+      {
+        "solved": 600,
+        "final_only": 600,
+        "mean_steps": 4.75,
+        "failures": {
+          "wrong decision": 200,
+          "incorrect payment ledger": 100
+        }
+      },
+      {
+        "solved": 600,
+        "final_only": 600,
+        "mean_steps": 3.75,
+        "failures": {
+          "wrong decision": 200,
+          "incorrect payment ledger": 100
+        }
+      },
+      {
+        "solved": 600,
+        "final_only": 600,
+        "mean_steps": 3.75,
+        "failures": {
+          "wrong decision": 200,
+          "incorrect payment ledger": 100
+        }
+      }
+    ],
+    "500": [
+      {
+        "solved": 800,
+        "final_only": 800,
+        "mean_steps": 4.75,
+        "failures": {}
+      },
+      {
+        "solved": 700,
+        "final_only": 700,
+        "mean_steps": 3.75,
+        "failures": {
+          "wrong decision": 100,
+          "incorrect payment ledger": 100
+        }
+      },
+      {
+        "solved": 800,
+        "final_only": 800,
+        "mean_steps": 3.75,
+        "failures": {}
+      },
+      {
+        "solved": 800,
+        "final_only": 800,
+        "mean_steps": 3.75,
+        "failures": {}
+      },
+      {
+        "solved": 800,
+        "final_only": 800,
+        "mean_steps": 3.75,
+        "failures": {}
+      }
+    ],
+    "2000": [
+      {
+        "solved": 800,
+        "final_only": 800,
+        "mean_steps": 3.75,
+        "failures": {}
+      },
+      {
+        "solved": 800,
+        "final_only": 800,
+        "mean_steps": 3.75,
+        "failures": {}
+      },
+      {
+        "solved": 800,
+        "final_only": 800,
+        "mean_steps": 3.75,
+        "failures": {}
+      },
+      {
+        "solved": 800,
+        "final_only": 800,
+        "mean_steps": 3.75,
+        "failures": {}
+      },
+      {
+        "solved": 800,
+        "final_only": 800,
+        "mean_steps": 3.75,
+        "failures": {}
+      }
+    ]
+  },
+  "example": {
+    "seed": 8007,
+    "actions": [
+      "refund",
+      "identity",
+      "ledger",
+      "history",
+      "resolved",
+      "submit"
+    ],
+    "reward": 0,
+    "passed": false,
+    "final_only": true,
+    "failures": [
+      "incorrect payment ledger",
+      "payment before verification"
+    ],
+    "expected": "resolved"
+  }
+}

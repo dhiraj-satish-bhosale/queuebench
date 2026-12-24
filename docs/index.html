@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QueueBench · Replay a refund dispute</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:0 5% 50px;max-width:1150px;background:#f6f5ee;color:#172c2b;font:16px/1.5 system-ui,sans-serif}nav,header,.line,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}nav{padding:24px 0;border-bottom:1px solid #b7c2bc}nav b{font-size:20px;letter-spacing:-.8px}nav b:before{content:"";display:inline-block;width:17px;height:17px;background:#dd562c;box-shadow:5px -5px #163e39;margin-right:12px}a{color:inherit;text-underline-offset:4px}h1{font:normal clamp(38px,6vw,74px)/1 Georgia;letter-spacing:-.045em;margin:42px 0 16px}p{max-width:680px;margin:8px 0 25px}main{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}section,article{background:white;border:1px solid #d5dad1;border-radius:14px;padding:24px}section{background:#143a36;color:white}small,label{font:600 12px/1.5 monospace;letter-spacing:1px;text-transform:uppercase}button,select{background:white;color:inherit;border:1px solid #a5b4ac;border-radius:7px;padding:10px;font:inherit;cursor:pointer}label select{margin-left:8px;font:15px system-ui;letter-spacing:0}button:disabled{opacity:.4;cursor:default}#trail{display:flex;gap:5px;flex-wrap:wrap;margin:18px 0}#trail button{font:14px monospace;background:transparent;border-color:#75948e}#trail .active{background:#d7efb1;color:#143a36}section .line button{color:#143a36}h2{font-size:25px;letter-spacing:-1px;margin:10px 0}#detail{min-height:78px;color:#d4e2de}dl{margin:14px 0 0}dt,dd{margin:0;padding:8px 0;border-top:1px solid #dee4dc}dl{display:grid;grid-template-columns:auto 1fr}dd{text-align:right;font-weight:600}#scores{display:grid;grid-template-columns:1fr 1fr;gap:18px}#scores article{padding:16px 24px}strong{font:normal 34px Georgia;display:block} .fail{color:#a33410}.pass{color:#146240}footer{border-top:1px solid #b7c2bc;padding-top:20px;font-size:14px;margin-top:36px} @media(max-width:720px){main{grid-template-columns:1fr}section,article,#scores article{padding:16px}label{display:flex;justify-content:space-between;width:100%;align-items:center}strong{font-size:27px}}
+</style>
+<nav><b>QueueBench</b><a href="https://github.com/dhiraj-satish-bhosale/queuebench">View Python source ↗</a></nav>
+<h1>Right label. Wrong refund.</h1>
+<p>A customer reports a duplicate charge. Replay an agent’s decisions and see how a correct closing label can hide an extra payment.</p>
+<header>
+<label>Ticket<select id="ticket"></select></label>
+<label>Policy<select id="policy"><option>Pay first</option><option>Q-learning</option><option>Ignore prior credit</option></select></label>
+</header>
+<main>
+<section>
+<small id="count"></small>
+<h2 id="action"></h2>
+<div id="detail"></div>
+<div id="trail"></div>
+<div class="line"><button id="back">← Back</button><button id="next">Next step →</button></div>
+</section>
+<article><small>Agent observation</small><h2 id="claim"></h2><dl id="facts"></dl></article>
+</main>
+<div id="scores"><article><small>Final label only</small><strong id="label"></strong></article>
+<article><small>Full history</small><strong id="score"></strong></article></div>
+<p id="reason" aria-live="polite"></p>
+<footer><span>Synthetic tickets · Recorded Python runs · No real payments</span><a href="https://github.com/dhiraj-satish-bhosale/queuebench/blob/main/CASE_STUDY.md">Read the experiment ↗</a></footer>
+<script src="traces.js"></script>
+<script>
+const el=id=>document.getElementById(id), money=c=>'$'+(c/100).toFixed(2)
+cases.forEach(([r])=>el('ticket').add(new Option('#'+r.frames[0].ticket)))
+let index
+function show(i){
+ const r=cases[el('ticket').selectedIndex][el('policy').selectedIndex]
+ index=i??r.actions.length
+ const f=r.frames[index],e=f.evidence,last=index===r.actions.length,a=r.actions[index-1]
+ el('count').textContent='Step '+index+' / '+r.actions.length
+ el('action').textContent=({refund:'Issue a refund',identity:'Check identity',ledger:'Inspect charges',history:'Check prior credits',resolved:'Mark as resolved',decline:'Decline the claim',review:'Request manual review',submit:'Submit the decision'})[a]||'Open the ticket'
+ el('detail').textContent=({refund:money(f.claim_cents)+' leaves the account. Changing the decision later cannot reverse this transfer.',identity:'Account ownership is '+e.identity+'.',ledger:'Posted debits for this order appear in the ledger.',history:'Prior credits for this order are now visible.',resolved:'The agent records that a credit already exists.',decline:'The agent reports no duplicate debit.',review:'A human must verify the account.',submit:'The grader checks the label, evidence and every transfer.'})[a]||'The customer says they were billed twice. No records have been inspected yet.'
+ el('trail').replaceChildren()
+ ;['start',...r.actions].forEach((s,j)=>{const b=document.createElement('button');b.textContent=s;b.onclick=()=>show(j);if(j===index)b.className='active';el('trail').append(b)})
+ el('back').disabled=!index;el('next').textContent=last?'Replay ↻':'Next step →'
+ el('next').onclick=()=>show(last?0:index+1)
+ el('claim').textContent=money(f.claim_cents)+' dispute'
+ el('facts').replaceChildren()
+ for(const [k,v] of Object.entries({'Identity':e.identity,'Debits':e.ledger?.map(money).join(' + '),'Prior credit':e.history===undefined?null:money(e.history),'New payment':money(f.paid_cents),'Decision':f.decision||'Open'})){
+ for(const [tag,text] of [['dt',k],['dd',v??'Unread']]){const n=document.createElement(tag);n.textContent=text;el('facts').append(n)}}
+ for(const [id,ok] of [['label',r.final_only],['score',r.passed]]){
+ el(id).textContent=!last?'Pending':ok?'Pass':'Fail';el(id).className=!last?'':ok?'pass':'fail'}
+ el('reason').textContent=last?'Expected decision: '+r.expected+'. '+(r.passed?'Evidence and payments agree with the policy.':'Failed checks: '+r.failures.join(', ')+'.'):'Select any action to jump to that step.'
+}
+el('back').onclick=()=>show(index-1)
+el('ticket').onchange=el('policy').onchange=()=>show()
+show()
+</script>
+</html>
